@@ -27,7 +27,6 @@ public class ArmSubsystem extends SubsystemBase {
     armConstants.kP, armConstants.kI, armConstants.kD);
 
   // Variáveis
-  private double comandoManual = 0.0;
   private double rotacaoAlvo = 0.0;
   private boolean segurando = false;
 
@@ -40,66 +39,48 @@ public class ArmSubsystem extends SubsystemBase {
 
     armEncoder.setPosition(0);
     pid.setTolerance(armConstants.tolerancia);
-    pid.setIntegratorRange(-0.1, 0.1);
   }
 
   public double getPosicaoAtual(){
     return armEncoder.getPosition();
   }
 
-  public void setManual(double comando){
-    comandoManual = MathUtil.clamp(comando, -1.0, 1.0);
-  }
-
-  public void setPosicao(double rotacao){
-    rotacaoAlvo = rotacao;
-    pid.reset();
-    segurando = true;
-  }
-
-  public void calculo(double velB) {
+  public void setVelArm(double velB){
     if(Math.abs(velB) > 0.001){
-      segurando = false;
+      segurando = true;
       armMotor.set(velB);
-      return;
     } else if(segurando){
       segurando = false;
       pid.reset();
     }
   }
 
-  private double saidaManual(double comando, double posicao){
-    // fazer o comando manual
-    double saida = comando;
-    return saida;
+  public void setPosicao(double rotacao){
+    rotacaoAlvo = MathUtil.clamp(rotacao, armConstants.limiteMin, armConstants.limiteMax);
+    armMotor.set(rotacao);
   }
 
   @Override
   public void periodic() {
     double posicao = getPosicaoAtual();
-    double saida = 1; // tiar o 1 depois
+    double comando = MathUtil.clamp(Calculo.velBraco, -1, 1);
 
-    if(comandoManual != 0.0){
-      segurando = false;
-    } else{
-      if(!segurando){
-      rotacaoAlvo = MathUtil.clamp(posicao, 0.0, 30.0);
-      pid.reset();
-      segurando = true;
-    }
-    saida = MathUtil.clamp(pid.calculate(posicao, rotacaoAlvo), -0.4, 0.4);
+    if(comando != 0.0){
+      double taxa = comando > 0
+        ? 12.0
+        : 6.0;
+      rotacaoAlvo += comando * taxa * armConstants.periodo;
+
+      rotacaoAlvo = MathUtil.clamp(rotacaoAlvo, posicao - 0.6, posicao + 0.6);
     }
 
+    double saida = pid.calculate(posicao, rotacaoAlvo);
+    saida = MathUtil.clamp(saida, -0.4, 0.8);
     armMotor.set(saida);
-    Calculo.velBraco = saida;
 
     SmartDashboard.putNumber("Posicao do braco", posicao);
-    SmartDashboard.putNumber("Saida", saida);
-  }
-
-  public void DriveBraco(double velB){
-    Calculo.velBraco = velB;
-
-   armMotor.set(velB);
+    SmartDashboard.putNumber("Velocidade do braço", saida);
+    SmartDashboard.putNumber("Comando do braço", comando);
+    SmartDashboard.putBoolean("Braço no alvo", pid.atSetpoint());
   }
 }

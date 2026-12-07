@@ -88,7 +88,6 @@ public class Locomocao extends Command {
    SmartDashboard.putBoolean("Botao B", botaoB);
    SmartDashboard.putBoolean("Botao C", botaoC);
    SmartDashboard.putBoolean("Botao D", botaoA);
-   SmartDashboard.putNumber("Movimento do braco", Calculo.velBraco);
    SmartDashboard.putNumber("Movimento da garra", Calculo.velGarra);
    SmartDashboard.putNumber("Velocidade botao", Calculo.velBotao);
    SmartDashboard.putNumber("Vel do motor direito", Calculo.velDir);

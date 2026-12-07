@@ -1,6 +1,5 @@
 package frc.robot.commands;
 
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.Joystick;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Calculo;
@@ -11,8 +10,7 @@ public class Braco extends Command {
   // Variáveis
   public static double trigelaE, trigelaD;
   public static boolean botaoAnalDir, botaoAnalEsq;
-  private final double deadzone = armConstants.pidDeadzone;
-  double comando = 0.0;
+  private static final double deadzone = armConstants.pidDeadzone;
 
   // Objetos
   private final Joystick fred;
@@ -29,18 +27,19 @@ public class Braco extends Command {
     // triggers
       trigelaD = fred.getRawAxis(3);
       trigelaE = fred.getRawAxis(2);
+
+    // botões
+    botaoAnalEsq = fred.getRawButton(9);
+    botaoAnalDir = fred.getRawButton(10);
   }
 
   public void triggers() {
-    double sobe = MathUtil.applyDeadband(trigelaD, armConstants.pidDeadzone);
-    double desce = MathUtil.applyDeadband(trigelaE, armConstants.pidDeadzone);
-
     if (Braco.trigelaE > deadzone) {
-      Calculo.velBraco = -trigelaE;
-      comando = -desce;
+      braco.setPosicao(-trigelaE);
     } else if (Braco.trigelaD > deadzone) {
-      Calculo.velBraco = trigelaD;
-      comando = sobe;
+      braco.setPosicao(trigelaD);
+    } else {
+      braco.setPosicao(0);;
     }
   }
 
@@ -52,19 +51,17 @@ public class Braco extends Command {
     Objetos();
     triggers();
 
-    double comando = 0.0;
-    if(fred.getRawButtonPressed(9)){
-      braco.setPosicao(armConstants.rotacao);
-    } else if(fred.getRawButtonPressed(10)){
+    // Botoes PID
+    if(botaoAnalEsq){
+      braco.setPosicao(armConstants.rotacaoIda);
+    } else if(botaoAnalDir){
       braco.setPosicao(armConstants.rotacaoVolta);
     }
-
-    braco.setManual(comando);
   }
 
   @Override
   public void end(boolean interrupted) {
-    braco.DriveBraco(0);
+    Calculo.velBraco = 0.0;;
   }
 
   @Override
