@@ -27,19 +27,20 @@ public class Braco extends Command {
     // triggers
       trigelaD = fred.getRawAxis(3);
       trigelaE = fred.getRawAxis(2);
+        trigelaD *= -1;
 
     // botões
-    botaoAnalEsq = fred.getRawButton(9);
-    botaoAnalDir = fred.getRawButton(10);
+      botaoAnalEsq = fred.getRawButton(9);
+      botaoAnalDir = fred.getRawButton(10);
   }
 
   public void triggers() {
     if (Braco.trigelaE > deadzone) {
-      braco.setPosicao(-trigelaE);
-    } else if (Braco.trigelaD > deadzone) {
-      braco.setPosicao(trigelaD);
+      Calculo.velBraco = trigelaE * 0.6;
+    } else if (Braco.trigelaD < -deadzone) {
+      Calculo.velBraco = trigelaD * 0.3;
     } else {
-      braco.setPosicao(0);;
+      Calculo.velBraco = 0;
     }
   }
 
@@ -50,6 +51,7 @@ public class Braco extends Command {
   public void execute() {
     Objetos();
     triggers();
+    braco.setVelArm(Calculo.velBraco);
 
     // Botoes PID
     if(botaoAnalEsq){
@@ -61,7 +63,7 @@ public class Braco extends Command {
 
   @Override
   public void end(boolean interrupted) {
-    Calculo.velBraco = 0.0;;
+    braco.setVelArm(0);
   }
 
   @Override

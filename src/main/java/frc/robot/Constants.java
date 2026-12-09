@@ -34,12 +34,15 @@ public final class Constants {
     public static final double kD = 0.003;
     public static final double tolerancia = 1;
     
+    public static final double kS = 0.0;
+    public static final double kG = 0.05;
+    public static final double kV = 0.0;
+
     public static final double rotacaoIda = 30.0;
     public static final double rotacaoVolta = 0.0;
 
     public static final double limiteMax = 50.0;
     public static final double limiteMin = 0.0;
-    public static final double periodo = 0.02;
 
     public static final double pidDeadzone = 0.08;
   }
