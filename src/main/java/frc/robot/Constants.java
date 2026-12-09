@@ -37,6 +37,8 @@ public final class Constants {
     public static final double kS = 0.0;
     public static final double kG = 0.05;
     public static final double kV = 0.0;
+    
+    public static final double grausPorRotacao = 3.0;
 
     public static final double rotacaoIda = 30.0;
     public static final double rotacaoVolta = 0.0;
